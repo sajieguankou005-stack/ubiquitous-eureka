@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>安全な運用方法 すぐにアカウントを動かさない | X-Depot</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #14052e;
+            background-image: radial-gradient(circle at 15% 25%, #35126d 0%, #14052e 50%),
+                              radial-gradient(circle at 85% 75%, #250a4f 0%, #14052e 65%);
+            color: #d1cfe8;
+            line-height: 1.8;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        .main-container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 20px 60px 20px;
+            perspective: 1000px;
+        }
+
+        .intro-section {
+            text-align: center;
+            padding: 60px 0 50px 0;
+        }
+        .breadcrumb {
+            text-align: left;
+            font-size: 13px;
+            color: #a29ebd;
+            margin-bottom: 40px;
+        }
+        .guide-label {
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.15em;
+            color: #a252ff;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+        .page-title {
+            font-size: 34px;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.3;
+            margin-bottom: 24px;
+            letter-spacing: 0.03em;
+        }
+        .lead-text {
+            max-width: 720px;
+            margin: 0 auto;
+            font-size: 14px;
+            color: #b0adc9;
+            line-height: 1.7;
+            text-align: center;
+        }
+
+        /* 警告・注意ボックスの共通スタイル */
+        .alert-panel {
+            background: rgba(30, 15, 54, 0.45);
+            border-radius: 20px;
+            padding: 30px 40px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: flex-start;
+            gap: 24px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+        }
+        .alert-panel-yellow {
+            border: 1px solid rgba(224, 163, 0, 0.25);
+        }
+        .alert-panel-red {
+            border: 1px solid rgba(218, 70, 125, 0.25);
+        }
+
+        .alert-icon-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .alert-panel-yellow .alert-icon-circle {
+            border: 1px solid rgba(224, 163, 0, 0.4);
+            color: #e0a300;
+            background: rgba(224, 163, 0, 0.05);
+        }
+        .alert-panel-red .alert-icon-circle {
+            border: 1px solid rgba(218, 70, 125, 0.4);
+            color: #da467d;
+            background: rgba(218, 70, 125, 0.05);
+        }
+
+        .alert-body h4 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+        .alert-body p {
+            font-size: 14.5px;
+            color: #b3b0d2;
+            line-height: 1.7;
+        }
+
+        /* 通常のカードスタイル */
+        .card {
+            background: rgba(43, 19, 87, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 35px 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+            transform-style: preserve-3d;
+            will-change: transform;
+            transition: transform 0.08s linear, border-color 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+            text-align: left;
+        }
+        
+        .card:hover {
+            border-color: rgba(158, 63, 255, 0.4);
+            box-shadow: 0 25px 50px rgba(158, 63, 255, 0.15), 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+        
+        .card-header, .card-desc, .list-group {
+            transform: translateZ(25px);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .card-num {
+            background: #9e3fff;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            width: 32px;
+            height: 32px;
+            text-align: center;
+            line-height: 32px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            box-shadow: 0 0 18px rgba(158, 63, 255, 0.9);
+        }
+        
+        .card-title {
+            font-size: 21px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        
+        .card-desc {
+            font-size: 15px;
+            color: #b3b0d2;
+            margin-bottom: 24px;
+        }
+
+        .list-group {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .list-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            font-size: 15px;
+            color: #e6e5f3;
+        }
+        
+        .check-circle {
+            width: 18px;
+            height: 18px;
+            border: 1.5px solid #00f0ff;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #00f0ff;
+            font-size: 10px;
+            font-weight: bold;
+            flex-shrink: 0;
+            margin-top: 4px;
+            box-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+        }
+        .check-circle::after {
+            content: "✓";
+        }
+
+        /* 広告枠スタイル（一発で広告だと認識できるよう日本語の表記を強化） */
+        .ad-section-header {
+            margin-top: 60px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.15);
+            padding-bottom: 12px;
+            font-size: 13px;
+            color: #a29ebd;
+            letter-spacing: 0.05em;
+        }
+        .ad-section-label {
+            font-weight: bold;
+            color: #ff00ff; /* 広告表示セクションのテキストを少し際立たせて「広告」と明示 */
+        }
+        .ad-section-notice {
+            color: #00f0ff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            border: 1px solid rgba(0, 240, 255, 0.4);
+            padding: 4px 12px;
+            border-radius: 4px;
+            background: rgba(0, 240, 255, 0.05);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+            transition: all 0.2s ease;
+        }
+        .ad-section-notice:hover {
+            color: #ffffff;
+            background: #00f0ff;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.8);
+            border-color: #00f0ff;
+        }
+
+        .ad-container {
+            padding: 35px 40px 40px 40px;
+            background: linear-gradient(145deg, #1d0a3d, #2d0b5e);
+            border: 2px solid #9e3fff;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(158, 63, 255, 0.3);
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .ad-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 240, 255, 0.15) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 6px 100%;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .ad-container:hover {
+            border-color: #00f0ff;
+            background: linear-gradient(145deg, #250b52, #181242);
+            box-shadow: 0 0 40px rgba(0, 240, 255, 0.4), 
+                        0 0 80px rgba(158, 63, 255, 0.2), 
+                        inset 0 0 20px rgba(0, 240, 255, 0.2);
+            transform: scale(1.015);
+        }
+
+        .ad-container:hover::before {
+            opacity: 1;
+        }
+
+        .ad-top-badges {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .ad-label {
+            background: #00f0ff;
+            color: #14052e;
+            font-size: 14px;
+            font-weight: 800;
+            padding: 6px 24px;
+            border-radius: 6px;
+            letter-spacing: 0.1em;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.6);
+        }
+
+        .ad-badge-right {
+            font-size: 11px;
+            font-weight: 700;
+            color: rgba(0, 240, 255, 0.6);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            padding: 2px 8px;
+            border-radius: 4px;
+            letter-spacing: 0.05em;
+        }
+
+        .ad-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .ad-title {
+            font-size: 23px;
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #00f0ff;
+            padding-bottom: 10px;
+            display: inline-block;
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+            transition: text-shadow 0.3s ease;
+        }
+        .ad-container:hover .ad-title {
+            text-shadow: 0 0 15px rgba(0, 240, 255, 0.8), 0 0 30px rgba(0, 240, 255, 0.4);
+        }
+
+        .ad-text-section {
+            font-size: 15px;
+            color: #ffffff;
+            line-height: 1.8;
+        }
+
+        .ad-highlight-box {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 4px solid #00f0ff;
+            transition: all 0.3s ease;
+        }
+        .ad-container:hover .ad-highlight-box {
+            background: rgba(0, 0, 0, 0.6);
+            box-shadow: inset 0 0 15px rgba(0, 240, 255, 0.1);
+        }
+
+        .ad-footer-action {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 30px;
+            padding: 18px 24px;
+            background: #9e3fff;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 16px;
+            border-radius: 10px;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(158, 63, 255, 0.4);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+        }
+        
+        .ad-footer-action::after {
+            content: "↗";
+            font-size: 18px;
+            transition: transform 0.3s ease;
+        }
+        
+        .ad-footer-action:hover {
+            background: #00f0ff;
+            color: #14052e;
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.8), 0 0 50px rgba(0, 240, 255, 0.4);
+            transform: translateY(-2px);
+        }
+        .ad-footer-action:hover::after {
+            transform: translate(3px, -3px);
+        }
+
+        @media (max-width: 600px) {
+            .card, .ad-container, .alert-panel {
+                padding: 25px 20px;
+            }
+            .alert-panel {
+                flex-direction: column;
+                gap: 14px;
+            }
+            .page-title {
+                font-size: 26px;
+            }
+            .ad-title {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <!-- パンくずリスト & ヒーロー -->
+    <div class="intro-section">
+        <div class="breadcrumb">ツール一覧 / 安全な運用方法</div>
+        <div class="guide-label">Guide</div>
+        <h1 class="page-title">安全な運用方法<br>すぐにアカウントを動かさない</h1>
+        <p class="lead-text">
+            購入したアカウントは、ログインできた直後が一番慎重に扱うべきタイミングです。急な大量操作や各種変更直後の操作は避け、時間をかけて自然に動かすための重要ステップを解説します。
+        </p>
+    </div>
+
+    <!-- 注意書きボックス（黄色） -->
+    <div class="alert-panel alert-panel-yellow">
+        <div class="alert-icon-circle">⚠️</div>
+        <div class="alert-body">
+            <h4>最初から強く動かさないことが重要です</h4>
+            <p>手に入れたアカウントを、いきなりたくさん投稿・いいね・リプライ・フォローするのは避けてください。新しい利用環境から急に行動量が増えると、凍結や制限のリスクが高まります。</p>
+        </div>
+    </div>
+
+    <!-- ステップ 1 -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-num">1</div>
+            <h3 class="card-title">いきなり大量に操作しない</h3>
+        </div>
+        <p class="card-desc">手に入れたアカウントで、すぐにたくさん投稿・いいね・リプライ・フォローを行うと、不自然な挙動として検知されるリスクがあります。</p>
+        <div class="list-group">
+            <div class="list-item"><span class="check-circle"></span>初日はログイン確認と最低限の設定確認に留める</div>
+            <div class="list-item"><span class="check-circle"></span>投稿・いいね・リプライ・フォローは少量から始める</div>
+            <div class="list-item"><span class="check-circle"></span>数日から数週間かけて、徐々に利用頻度を増やす</div>
+        </div>
+    </div>
+
+    <!-- ステップ 2 -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-num">2</div>
+            <h3 class="card-title">交流がない相手に連続でいいねしない</h3>
+        </div>
+        <p class="card-desc">交流がないアカウントに対して、いきなり複数のいいねを行うと、スパム行為と判定されて凍結される可能性があります。</p>
+        <div class="list-group">
+            <div class="list-item"><span class="check-circle"></span>相手のプロフィールページを開いて、過去投稿に連続でいいねしない</div>
+            <div class="list-item"><span class="check-circle"></span>知らない相手の投稿へ短時間にまとめて反応しない</div>
+            <div class="list-item"><span class="check-circle"></span>フォロー直後に過去投稿へまとめていいねするなど、不自然な動きは避ける</div>
+        </div>
+    </div>
+
+    <!-- ステップ 3 -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-num">3</div>
+            <h3 class="card-title">変更直後は慎重に扱う</h3>
+        </div>
+        <p class="card-desc">パスワード変更・メールアドレス変更・プロフィール変更をした直後は、アカウントの状態が不安定になり、凍結やシャドウバンのリスクが上がっている可能性があります。</p>
+        <div class="list-group">
+            <div class="list-item"><span class="check-circle"></span>変更した直後に連続して大きな操作をしない</div>
+            <div class="list-item"><span class="check-circle"></span>プロフィール画像・名前・自己紹介の変更後は時間を置く</div>
+            <div class="list-item"><span class="check-circle"></span>パスワードやメール変更後は、しばらく通常閲覧中心で様子を見る</div>
+        </div>
+    </div>
+
+    <!-- ステップ 4 -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-num">4</div>
+            <h3 class="card-title">自然なペースで育てる</h3>
+        </div>
+        <p class="card-desc">アカウントは、購入直後から一気に使うのではなく、通常ユーザーのように時間をかけて動かすことが重要です。</p>
+        <div class="list-group">
+            <div class="list-item"><span class="check-circle"></span>短時間に同じ操作を繰り返さない</div>
+            <div class="list-item"><span class="check-circle"></span>フォローやいいねの対象ジャンルを急に変えすぎない</div>
+            <div class="list-item"><span class="check-circle"></span>操作量を増やす場合も、日ごとに段階的に増やす</div>
+        </div>
+    </div>
+
+    <!-- 注意書きボックス（赤色） -->
+    <div class="alert-panel alert-panel-red">
+        <div class="alert-icon-circle">⚠️</div>
+        <div class="alert-body">
+            <h4>特に注意するタイミング</h4>
+            <p>パスワード変更、メールアドレス変更、プロフィール変更をした直後は、アカウントが通常より監視されやすい状態になる可能性があります。変更後すぐに投稿・いいね・リプライ・フォローを増やさず、一定時間を置いてから少しずつ運用を再開してください。</p>
+        </div>
+    </div>
+
+    <!-- 広告セクションの境界（一発で広告だとわかる日本語に変更） -->
+    <div class="ad-section-header">
+        <span class="ad-section-label">【広告】プロモーション</span>
+        <!-- 404エラーを返すリンクに修正 -->
+        <a href="404.html" class="ad-section-notice">広告掲載について</a>
+    </div>
+
+    <!-- 広告枠本体（バッジを日本語の「【PR / 広告】」に変更して明示化） -->
+    <div class="ad-container">
+        <div class="ad-top-badges">
+            <span class="ad-label">【PR / 広告】</span>
+            <span class="ad-badge-right">スポンサー提供枠</span>
+        </div>
+        <div class="ad-content">
+            <h2 class="ad-title">【限定募集】メルカリ実績作り協力・現金還元キャンペーン</h2>
+            <div class="ad-text-section">
+                <p>当方が指定するメルカリの1万円の出品ページをご購入いただくと、商品説明欄に記載されたお品物（イラスト等）と一緒に、現金15,000円を同封して即日発送いたします。</p>
+                
+                <div class="ad-highlight-box">
+                    <strong>【仕組みと目的】</strong><br>
+                    メルカリのアルゴリズム上、1万円以上の高額商品が購入されると、アカウントの信用度が大幅に向上し、今後出品する商品が検索上位に表示されやすくなります。<br><br>
+                    今回は、当方アカウントの「売上実績」を迅速に作るためのプロモーションとなります。そのため、ご協力いただいた購入者様には、リスクなしで利益が出る形で還元させていただいております（相互にメリットがある仕組みです）。
+                </div>
+                
+                <p style="font-size: 14px; color: #a29ebd; margin-top: -10px; margin-bottom: 15px;">※予算に達し次第、予告なく終了いたします。</p>
+            </div>
+            <a href="#" class="ad-footer-action" onclick="return false;">ご希望の方は、お早めにX（旧Twitter）アカウント「@○○」のDMまでご連絡ください。</a>
+        </div>
+    </div>
+</div>
+
+<script>
+// マウスチルトエフェクトスクリプト（全カード要素に適用）
+document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left - (rect.width / 2);
+        const y = e.clientY - rect.top - (rect.height / 2);
+        
+        const rX = -(y / (rect.height / 2)) * 6;
+        const rY = (x / (rect.width / 2)) * 6;
+        
+        card.style.transform = `perspective(1000px) rotateX(${rX}deg) rotateY(${rY}deg) scale(1.01)`;
+    });
+
+    card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)';
+    });
+});
+</script>
+
+</body>
+</html>
